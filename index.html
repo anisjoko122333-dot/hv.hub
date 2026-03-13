@@ -1,1 +1,285 @@
-hello
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HV™ Hub - Game, APK & Buku</title>
+<style>
+body{margin:0;font-family:sans-serif;transition:0.3s;background:#f5f5f5;color:#111;}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#2196F3;color:white;}
+header h1{margin:0;font-size:1.8rem;}
+header .avatar-container{display:flex;align-items:center;gap:10px;cursor:pointer;position:relative;}
+header .avatar-container img{height:40px;width:40px;border-radius:50%;}
+.search-container{display:flex;align-items:center;gap:10px;}
+.search-container input{padding:5px;flex:1;border-radius:5px;border:1px solid #ccc;}
+.search-container button{padding:5px 10px;border:none;background:#ff9800;color:white;border-radius:5px;cursor:pointer;}
+.settings-menu{display:none;position:absolute;top:50px;right:10px;background:white;color:#111;padding:10px;border:1px solid #ccc;border-radius:5px;z-index:10;min-width:180px;}
+.settings-menu button{display:block;width:100%;margin:5px 0;padding:5px;border:none;background:#2196F3;color:white;border-radius:5px;cursor:pointer;}
+.item-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:10px;}
+.item-card{border:1px solid #ccc;border-radius:5px;padding:10px;background:white;cursor:pointer;transition:0.2s;}
+.item-card:hover{box-shadow:0 0 10px rgba(0,0,0,0.2);}
+.item-card img{width:100%;height:100px;object-fit:cover;border-radius:5px;}
+.popup-overlay,.membership-overlay,.account-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);justify-content:center;align-items:center;z-index:20;}
+.popup,.membership-popup,.account-popup{background:white;padding:20px;border-radius:10px;max-width:400px;width:90%;position:relative;text-align:center;}
+.popup img.logo{width:80px;height:80px;display:block;margin:0 auto 10px;}
+.popup button.close,.membership-popup button.close,.account-popup button.close{position:absolute;top:5px;right:5px;background:red;color:white;border:none;padding:5px;border-radius:50%;cursor:pointer;}
+.links-box{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+.links-box a{display:block;padding:5px 10px;background:#2196F3;color:white;border-radius:5px;text-decoration:none;}
+.links-box a:hover{opacity:0.8;}
+.filter-container{display:flex;gap:10px;padding:10px;flex-wrap:wrap;}
+.filter-container select{padding:5px;border-radius:5px;border:1px solid #ccc;}
+footer{padding:10px;text-align:center;background:#f0f0f0;margin-top:20px;display:flex;justify-content:center;gap:15px;align-items:center;font-size:0.9rem;}
+footer span{font-weight:bold;}
+footer a{color:#2196F3;text-decoration:none;cursor:pointer;}
+footer a:hover{text-decoration:underline;}
+.switch{position:relative;display:inline-block;width:50px;height:24px;}
+.switch input{display:none;}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.4s;border-radius:24px;}
+.slider:before{position:absolute;content:"";height:20px;width:20px;left:2px;bottom:2px;background-color:white;transition:.4s;border-radius:50%;}
+input:checked + .slider{background-color:#2196F3;}
+input:checked + .slider:before{transform:translateX(26px);}
+body.night-mode{background-color:#000;color:#fff;}
+body.night-mode header{background:#1a1a1a;color:#fff;}
+body.night-mode .item-card,.night-mode .popup,.night-mode .membership-popup,.night-mode .account-popup{background:#4B0082;color:#fff;}
+body.night-mode footer{background:#4B0082;color:#fff;}
+body.night-mode footer span, .night-mode footer a{color:#fff;}
+body.night-mode .settings-menu{background:#2c2c2c;color:#fff;}
+body.night-mode a{color:#ff9800;}
+body.night-mode select{background:#2c2c2c;color:#fff;border:1px solid #555;}
+body.night-mode input{background:#2c2c2c;color:#fff;border:1px solid #555;}
+</style>
+</head>
+<body>
+
+<header>
+<h1>HV™</h1>
+<div class="avatar-container" id="avatarContainer">
+<img src="https://via.placeholder.com/40?text=AV" alt="Avatar">
+</div>
+
+<div class="search-container">
+<input type="text" id="searchInput" placeholder="Cari game, apk, buku...">
+<button id="searchBtn">Search</button>
+<button id="settingsBtn">&#x22EE;</button>
+</div>
+</header>
+
+<div class="settings-menu" id="settingsMenu">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+<label class="switch">
+<input type="checkbox" id="modeSwitch">
+<span class="slider round"></span>
+</label>
+<span style="color:#111;">Mode Malam</span>
+</div>
+<button id="membershipBtn">Membership</button>
+<button id="feedbackBtn">Feedback</button>
+<button id="donateBtn">Donasi</button>
+</div>
+
+<div class="filter-container">
+<select id="filterCategory">
+<option value="">Semua Kategori</option>
+<option value="game">Game</option>
+<option value="apk">APK</option>
+<option value="ppsspp">PPSSPP</option>
+<option value="book">Buku</option>
+</select>
+
+<select id="filterGenre">
+<option value="">Semua Genre</option>
+<option value="Action">Action</option>
+<option value="RPG">RPG</option>
+<option value="Simulation">Simulation</option>
+<option value="Racing">Racing</option>
+<option value="Social">Social</option>
+<option value="Self-help">Self-help</option>
+<option value="Emulator">Emulator</option>
+</select>
+
+<select id="filterPlatform">
+<option value="">Semua Platform</option>
+<option value="Windows">Windows</option>
+<option value="PC">PC</option>
+<option value="Android">Android</option>
+<option value="iOS">iOS</option>
+<option value="Mac">Mac</option>
+</select>
+</div>
+
+<div class="item-list" id="itemList"></div>
+
+<!-- ITEM POPUP -->
+<div class="popup-overlay" id="popupOverlay">
+<div class="popup" id="popup">
+<button class="close" id="popupClose">X</button>
+<img src="" class="logo" id="popupLogo">
+<h2 id="popupName"></h2>
+<p id="popupCategory"></p>
+<p id="popupGenre"></p>
+<p id="popupPlatform"></p>
+<p id="popupSize"></p>
+<p id="popupRelease"></p>
+<div class="links-box" id="popupLinks"></div>
+</div>
+</div>
+
+<!-- MEMBERSHIP POPUP -->
+<div class="membership-overlay" id="membershipOverlay">
+<div class="membership-popup">
+<button class="close" id="membershipClose">X</button>
+<h2>Pilih Membership</h2>
+<div class="membership-options">
+<div class="membership-card"><p>Mingguan - Rp8.000</p><button>Beli</button></div>
+<div class="membership-card"><p>Bulanan - Rp25.000</p><button>Beli</button></div>
+<div class="membership-card"><p>Tahunan - Rp200.000</p><button>Beli</button></div>
+</div>
+</div>
+</div>
+
+<!-- ACCOUNT MENU -->
+<div class="account-overlay" id="accountOverlay">
+<div class="account-popup">
+<button class="close" id="accountClose">X</button>
+<h3>Profil User</h3>
+<p id="accNickname">nickname@example.com</p>
+<p>Status: <span id="accPremium">Belum Premium</span></p>
+<p>Sisa premium: <span id="accRemain">0 hari</span></p>
+<p>Downloads: <span id="accDownloads">0</span></p>
+<p>Favorites: <span id="accFavorites">0</span></p>
+</div>
+</div>
+
+<footer>
+<span>Powered by NOT MONEY</span> | <span id="footerPremium">Belum Premium</span>
+<a id="footerBug">Report Bug</a>
+<a id="footerDonate">Bantu Kami (Donasi)</a>
+</footer>
+
+<script>
+// ---------------- DATA DUMMY ----------------
+const data=[];
+const names=["The Witcher 3","Cyberpunk 2077","Forza Horizon 5","Horizon Zero Dawn","God of War","Atomic Habits","Subtle Art","WhatsApp","Instagram","PPSSPP Gold"];
+const categories=["game","apk","ppsspp","book"];
+const genres=["Action","RPG","Simulation","Racing","Social","Self-help","Emulator"];
+const platformsList=["Windows","PC","Android","iOS","Mac"];
+for(let i=0;i<50;i++){
+let name=names[i%names.length]+(i>=names.length?` ${Math.floor(i/names.length)}`:"");
+let category=categories[Math.floor(Math.random()*categories.length)];
+let genre=genres[Math.floor(Math.random()*genres.length)];
+let platform=[];
+if(category==="ppsspp") platform=["Android"];
+else if(category==="book") platform=["Windows","PC","Android","iOS","Mac"];
+else{platform.push(platformsList[Math.floor(Math.random()*platformsList.length)]); if(Math.random()>0.5) platform.push(platformsList[Math.floor(Math.random()*platformsList.length)]);}
+let size=`${Math.floor(Math.random()*50)+1} MB`;
+let release=2000+Math.floor(Math.random()*24);
+data.push({name,category,genre,platform,size,release_date:release,thumbnail:`https://via.placeholder.com/150?text=${encodeURIComponent(name)}`,logo:`https://via.placeholder.com/80?text=${encodeURIComponent(name)}`,link_ori_premium:"#",link_ori_free:"#",link_mod:"#",membership:null});
+}
+
+// ---------------- ELEMENTS ----------------
+const itemList=document.getElementById("itemList");
+const searchInput=document.getElementById("searchInput");
+const searchBtn=document.getElementById("searchBtn");
+const settingsBtn=document.getElementById("settingsBtn");
+const settingsMenu=document.getElementById("settingsMenu");
+const popupOverlay=document.getElementById("popupOverlay");
+const popupClose=document.getElementById("popupClose");
+const popupLogo=document.getElementById("popupLogo");
+const popupName=document.getElementById("popupName");
+const popupCategory=document.getElementById("popupCategory");
+const popupGenre=document.getElementById("popupGenre");
+const popupPlatform=document.getElementById("popupPlatform");
+const popupSize=document.getElementById("popupSize");
+const popupRelease=document.getElementById("popupRelease");
+const popupLinks=document.getElementById("popupLinks");
+const modeSwitch=document.getElementById("modeSwitch");
+const membershipBtn=document.getElementById("membershipBtn");
+const membershipOverlay=document.getElementById("membershipOverlay");
+const membershipClose=document.getElementById("membershipClose");
+const footerPremium=document.getElementById("footerPremium");
+const avatarContainer=document.getElementById("avatarContainer");
+const accountOverlay=document.getElementById("accountOverlay");
+const accountClose=document.getElementById("accountClose");
+const accPremium=document.getElementById("accPremium");
+const accRemain=document.getElementById("accRemain");
+let currentMembership=null;
+let premiumExpire=null;
+
+// ---------------- FUNCTIONS ----------------
+function renderItems(items){
+itemList.innerHTML="";
+items.forEach(item=>{
+const div=document.createElement("div");
+div.className="item-card";
+div.innerHTML=`<img src="${item.thumbnail}" alt="${item.name}"><h3>${item.name}</h3><p>${item.category}</p>`;
+div.addEventListener("click",()=>showPopup(item));
+itemList.appendChild(div);
+});
+}
+
+function showPopup(item){
+popupOverlay.style.display="flex";
+popupLogo.src=item.logo;
+popupName.textContent=item.name;
+popupCategory.textContent="Kategori: "+item.category;
+popupGenre.textContent="Genre: "+item.genre;
+popupPlatform.textContent="Platform: "+item.platform.join(", ");
+popupSize.textContent="Ukuran: "+item.size;
+popupRelease.textContent="Rilis: "+item.release_date;
+popupLinks.innerHTML=`<a href="${item.link_ori_premium}" target="_blank">Link Ori Premium</a>
+<a href="${item.link_ori_free}" target="_blank">Link Ori Gratis</a>
+<a href="${item.link_mod}" target="_blank">Link Mod</a>`;
+}
+
+function performSearch(){
+const q=searchInput.value.toLowerCase();
+const filtered=data.filter(item=>item.name.toLowerCase().includes(q));
+if(filtered.length===0) itemList.innerHTML="<p>Tidak ditemukan atau belum ditambahkan.</p>";
+else renderItems(filtered);
+}
+
+function updateFooterMembership(){
+if(!currentMembership){footerPremium.textContent="Belum Premium";accPremium.textContent="Belum Premium";accRemain.textContent="0 hari";return;}
+footerPremium.textContent="Premium ("+currentMembership+")";
+accPremium.textContent="Premium ("+currentMembership+")";
+const remaining=Math.ceil((premiumExpire-new Date())/1000/60/60/24);
+accRemain.textContent=remaining>0?remaining+" hari":"Kadaluarsa";
+}
+
+// ---------------- EVENT LISTENERS ----------------
+searchBtn.addEventListener("click",performSearch);
+searchInput.addEventListener("keypress",e=>{if(e.key==="Enter") performSearch();});
+settingsBtn.addEventListener("click",()=>{settingsMenu.style.display=settingsMenu.style.display==="block"?"none":"block";});
+popupClose.addEventListener("click",()=>{popupOverlay.style.display="none";});
+modeSwitch.addEventListener("change",()=>{document.body.classList.toggle("night-mode");});
+membershipBtn.addEventListener("click",()=>{membershipOverlay.style.display="flex";});
+membershipClose.addEventListener("click",()=>{membershipOverlay.style.display="none";});
+
+// Membership buttons
+document.querySelectorAll(".membership-card button").forEach((btn,i)=>{
+btn.addEventListener("click",()=>{
+if(i===0){currentMembership="Mingguan";premiumExpire=new Date();premiumExpire.setDate(premiumExpire.getDate()+7);}
+else if(i===1){currentMembership="Bulanan";premiumExpire=new Date();premiumExpire.setMonth(premiumExpire.getMonth()+1);}
+else if(i===2){currentMembership="Tahunan";premiumExpire=new Date();premiumExpire.setFullYear(premiumExpire.getFullYear()+1);}
+updateFooterMembership();
+membershipOverlay.style.display="none";
+});
+});
+
+// Feedback & Donasi
+document.getElementById("footerBug").addEventListener("click",()=>{window.open("https://instagram.com/username","_blank");});
+document.getElementById("footerDonate").addEventListener("click",()=>{window.open("https://saweria.co/username","_blank");});
+document.getElementById("feedbackBtn").addEventListener("click",()=>{window.open("https://instagram.com/username","_blank");});
+document.getElementById("donateBtn").addEventListener("click",()=>{window.open("https://saweria.co/username","_blank");});
+
+// Avatar -> account menu
+avatarContainer.addEventListener("click",()=>{accountOverlay.style.display="flex";});
+accountClose.addEventListener("click",()=>{accountOverlay.style.display="none";});
+
+// ---------------- INITIAL RENDER ----------------
+renderItems(data.slice(0,6));
+updateFooterMembership();
+</script>
+</body>
+</html>
